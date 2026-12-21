@@ -66,7 +66,7 @@ Import-Module ps2exe
 Invoke-ps2exe -inputFile $tempPs1 -outputFile $OutputExe `
     -noConsole -requireAdmin `
     -title 'Win Mute' -product 'Win Mute' -company 'obrenoalvim' `
-    -version '1.0.0.0' -copyright 'MIT License'
+    -version '1.0.1.0' -copyright 'MIT License'
 
 Remove-Item $tempPs1 -ErrorAction SilentlyContinue
 Write-Host "Built $OutputExe" -ForegroundColor Green
