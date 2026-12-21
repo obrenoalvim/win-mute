@@ -67,3 +67,36 @@ function Get-CompatibleTweaks {
         $_
     } | Where-Object { $_.OS -eq 'Both' -or $_.OS -eq $CurrentOS }
 }
+
+function Expand-LogEntry {
+    param($Node)
+    foreach ($item in @($Node)) {
+        if ($item -is [array]) { Expand-LogEntry $item }
+        elseif ($item.Id) { $item }
+        elseif ($item.value) { Expand-LogEntry $item.value }
+    }
+}
+
+function Get-AppliedLog {
+    param([Parameter(Mandatory)][string]$Path)
+    if (-not (Test-Path $Path)) { return }
+    $parsed = Get-Content $Path -Raw | ConvertFrom-Json
+    Expand-LogEntry $parsed
+}
+
+function Save-AppliedLog {
+    param([Parameter(Mandatory)][string]$Path, [object[]]$Entries)
+    if (-not $Entries) { Remove-Item $Path -ErrorAction SilentlyContinue; return }
+    ConvertTo-Json -InputObject $Entries -Depth 3 | Set-Content -Path $Path -Encoding UTF8
+}
+
+function Undo-AppliedTweak {
+    param([object[]]$Entries, [object[]]$Tweaks, [scriptblock]$OnStart, [scriptblock]$OnFail)
+    foreach ($entry in $Entries) {
+        $tweak = $Tweaks | Where-Object { $_.Id -eq $entry.Id } | Select-Object -First 1
+        if (-not $tweak) { $entry; continue }
+        & $OnStart $tweak | Out-Null
+        try { & $tweak.Revert | Out-Null }
+        catch { & $OnFail $tweak $_ | Out-Null; $entry }
+    }
+}

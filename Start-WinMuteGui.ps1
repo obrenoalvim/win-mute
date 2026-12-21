@@ -34,17 +34,6 @@ function Get-AllTweaks {
     Get-PrivacyTweaks
 }
 
-function Get-AppliedLog {
-    # The leading comma stops PowerShell from unrolling a 1-element array back
-    # into a bare object when the function's output crosses the return boundary
-    # (classic gotcha: happens only via a function call, not a direct @() assign).
-    if (Test-Path $logPath) { , @(Get-Content $logPath -Raw | ConvertFrom-Json) } else { , @() }
-}
-
-function Save-AppliedLog($entries) {
-    $entries | ConvertTo-Json -Depth 3 | Set-Content -Path $logPath -Encoding UTF8
-}
-
 $currentOS = Get-WindowsMajor
 $buildNumber = Get-WindowsBuildNumber
 $tweaks = Get-CompatibleTweaks -Tweaks (Get-AllTweaks) -CurrentOS $currentOS
@@ -84,6 +73,7 @@ $S = @{
             apply_done = 'Concluido. {0} ajuste(s) aplicado(s).'
             reverting = 'Revertendo {0} - {1}'
             revert_done = 'Reversao concluida.'
+            revert_partial = '{0} ajuste(s) nao revertido(s), ainda no registro: {1}'
             nothing_selected = 'Nada selecionado.'
             nothing_to_undo = 'Nada para reverter.'
         }
@@ -137,6 +127,7 @@ $S = @{
             apply_done = 'Done. {0} tweak(s) applied.'
             reverting = 'Reverting {0} - {1}'
             revert_done = 'Undo complete.'
+            revert_partial = '{0} tweak(s) not reverted, still in the log: {1}'
             nothing_selected = 'Nothing selected.'
             nothing_to_undo = 'Nothing to undo.'
         }
@@ -485,7 +476,7 @@ function Invoke-Tweaks($selected) {
     }
     catch { Write-Log ($strings.log.restore_failed -f $_) }
 
-    $log = Get-AppliedLog
+    $log = @(Get-AppliedLog $logPath)
     $logIds = @($log | ForEach-Object { $_.Id })
 
     foreach ($t in $selected) {
@@ -496,7 +487,7 @@ function Invoke-Tweaks($selected) {
         }
         catch { Write-Log ($strings.log.apply_failed -f $_) }
     }
-    Save-AppliedLog $log
+    Save-AppliedLog $logPath $log
     Write-Log ($strings.log.apply_done -f @($selected).Count)
 }
 
@@ -520,18 +511,12 @@ $btnApply.Add_Click({
 
 $btnUndo.Add_Click({
     $strings = $S[$script:lang]
-    $log = Get-AppliedLog
-    if (-not $log -or $log.Count -eq 0) { Write-Log $strings.log.nothing_to_undo; return }
-    $byId = @{}
-    $tweaks | ForEach-Object { $byId[$_.Id] = $_ }
-    foreach ($entry in $log) {
-        $t = $byId[$entry.Id]
-        if (-not $t) { continue }
-        Write-Log ($strings.log.reverting -f $t.Id, (Get-FriendlyName $script:lang $t))
-        try { & $t.Revert } catch { Write-Log ($strings.log.apply_failed -f $_) }
-    }
-    Remove-Item $logPath -ErrorAction SilentlyContinue
-    Write-Log $strings.log.revert_done
+    $log = @(Get-AppliedLog $logPath)
+    if ($log.Count -eq 0) { Write-Log $strings.log.nothing_to_undo; return }
+    $left = @(Undo-AppliedTweak $log $tweaks { param($t) Write-Log ($strings.log.reverting -f $t.Id, (Get-FriendlyName $script:lang $t)) } { param($t, $err) Write-Log ($strings.log.apply_failed -f $err) })
+    Save-AppliedLog $logPath $left
+    if ($left.Count -gt 0) { Write-Log ($strings.log.revert_partial -f $left.Count, ($left.Id -join ', ')) }
+    else { Write-Log $strings.log.revert_done }
 })
 
 [void]$window.ShowDialog()

@@ -40,11 +40,3 @@
 - **Risk:** Needs a decision on how much to mock vs. accept real (harmless) system-state changes in CI; not a one-line addition.
 - **Effort:** Medium.
 
-### Undo silently drops the applied-tweak log entry for a revert that failed
-- **Category:** Bug
-- **Source:** Read-through of the `-Undo` path in `Invoke-WinMute.ps1` and `BtnUndo.Add_Click` in `Start-WinMuteGui.ps1`.
-- **What:** Both loop over `logs/applied.json`, call `& $tweak.Revert` inside a try/catch that only warns/logs on failure, then unconditionally delete the whole log file once the loop finishes. If a `Revert` throws, that tweak was never actually rolled back, but its entry disappears from the log anyway — a later `-Undo` or `-Report` run has no record that it's still applied.
-- **Where:** `Invoke-WinMute.ps1` (~line 86-99, the `$Undo` block); `Start-WinMuteGui.ps1` (~line 521-535, `BtnUndo.Add_Click`).
-- **Why:** Defeats the one piece of state (`logs/applied.json`) this tool relies on to make Undo trustworthy — and only surfaces in exactly the case (a failing revert) where an accurate log matters most.
-- **Risk:** Needs a decision on the right behavior (keep failed entries in the log vs. write them to a separate "needs manual revert" list) — not a one-line fix.
-- **Effort:** Low-Medium.

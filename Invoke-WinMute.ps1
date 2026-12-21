@@ -57,17 +57,6 @@ function Get-AllTweaks {
     Get-PrivacyTweaks
 }
 
-function Get-AppliedLog {
-    # The leading comma stops PowerShell from unrolling a 1-element array back
-    # into a bare object when the function's output crosses the return boundary
-    # (classic gotcha: happens only via a function call, not a direct @() assign).
-    if (Test-Path $logPath) { , @(Get-Content $logPath -Raw | ConvertFrom-Json) } else { , @() }
-}
-
-function Save-AppliedLog($entries) {
-    $entries | ConvertTo-Json -Depth 3 | Set-Content -Path $logPath -Encoding UTF8
-}
-
 $currentOS = Get-WindowsMajor
 Write-Host "Detected: $currentOS (build $(Get-WindowsBuildNumber))" -ForegroundColor DarkCyan
 
@@ -84,18 +73,12 @@ if ($Report) {
 }
 
 if ($Undo) {
-    $log = Get-AppliedLog
-    if (-not $log -or $log.Count -eq 0) { Write-Host 'Nothing to undo, log is empty.' -ForegroundColor Yellow; return }
-    $byId = @{}
-    $tweaks | ForEach-Object { $byId[$_.Id] = $_ }
-    foreach ($entry in $log) {
-        $tweak = $byId[$entry.Id]
-        if (-not $tweak) { continue }
-        Write-Host "Reverting $($tweak.Id) - $($tweak.Name)" -ForegroundColor Cyan
-        try { & $tweak.Revert } catch { Write-Warning "Revert failed for $($tweak.Id): $_" }
-    }
-    Remove-Item $logPath -ErrorAction SilentlyContinue
-    Write-Host 'Undo complete.' -ForegroundColor Green
+    $log = @(Get-AppliedLog $logPath)
+    if ($log.Count -eq 0) { Write-Host 'Nothing to undo, log is empty.' -ForegroundColor Yellow; return }
+    $left = @(Undo-AppliedTweak $log $tweaks { param($t) Write-Host "Reverting $($t.Id) - $($t.Name)" -ForegroundColor Cyan } { param($t, $err) Write-Warning "Revert failed for $($t.Id): $err" })
+    Save-AppliedLog $logPath $left
+    if ($left.Count -gt 0) { Write-Host "$($left.Count) tweak(s) not reverted, still in the log: $($left.Id -join ', ')" -ForegroundColor Yellow }
+    else { Write-Host 'Undo complete.' -ForegroundColor Green }
     return
 }
 
@@ -126,7 +109,7 @@ if (-not $SkipRestorePoint) {
     catch { Write-Warning "Could not create a restore point: $_" }
 }
 
-$log = Get-AppliedLog
+$log = @(Get-AppliedLog $logPath)
 $logIds = @($log | ForEach-Object { $_.Id })
 
 foreach ($tweak in $selected) {
@@ -140,5 +123,5 @@ foreach ($tweak in $selected) {
     catch { Write-Warning "Failed to apply $($tweak.Id): $_" }
 }
 
-Save-AppliedLog $log
+Save-AppliedLog $logPath $log
 Write-Host "Done. $($selected.Count) tweak(s) processed. Run with -Report to check status, or -Undo to revert." -ForegroundColor Green
