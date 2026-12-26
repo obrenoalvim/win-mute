@@ -40,3 +40,11 @@
 - **Risk:** Needs a decision on how much to mock vs. accept real (harmless) system-state changes in CI; not a one-line addition.
 - **Effort:** Medium.
 
+### Service and task failures are hidden
+- **Category:** Bug
+- **Flagged by:** Dev Sr, QA
+- **What:** `Disable-Svc`, `Disable-Task` and `Remove-Bloat` swallow every error, so a tweak that Windows refused is logged and counted as applied. Surface the error and decide what the log keeps when a tweak with several steps fails halfway.
+- **Where:** `modules/Helpers.ps1`, plus the apply loops in `Invoke-WinMute.ps1` and `Start-WinMuteGui.ps1`
+- **Why:** The user believes a service is off when it is not.
+- **Risk:** A half-applied tweak must stay in the log so Undo can revert it.
+- **Effort:** Medium

@@ -50,11 +50,11 @@ function Get-AITweaks {
         }
         [PSCustomObject]@{
             Id = 'AI07'; Category = 'AI'; Risk = 'Safe'; OS = 'Win11'
-            Name = 'Disable Generative Fill/AI in Paint & Photos'
-            Description = 'Blocks cloud-based generative AI features in inbox apps.'
-            Apply = { Set-Reg 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsAI' 'DisableGenerativeFill' 1 }
-            Revert = { Remove-Reg 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsAI' 'DisableGenerativeFill' }
-            Test = { Test-RegValue 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsAI' 'DisableGenerativeFill' 1 }
+            Name = 'Disable generative AI in Paint'
+            Description = 'Turns off Cocreator, Image Creator and generative fill in Paint.'
+            Apply = { 'DisableCocreator', 'DisableImageCreator', 'DisableGenerativeFill' | ForEach-Object { Set-Reg 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Paint' $_ 1 } }
+            Revert = { 'DisableCocreator', 'DisableImageCreator', 'DisableGenerativeFill' | ForEach-Object { Remove-Reg 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Paint' $_ } }
+            Test = { Test-RegValue 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Paint' 'DisableGenerativeFill' 1 }
         }
         [PSCustomObject]@{
             Id = 'AI08'; Category = 'AI'; Risk = 'Safe'
