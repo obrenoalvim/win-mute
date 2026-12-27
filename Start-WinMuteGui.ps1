@@ -59,6 +59,8 @@ $S = @{
         btn_safe = 'Marcar seguros'; btn_all = 'Marcar tudo'; btn_clear = 'Limpar'
         btn_apply = 'Aplicar marcados'; btn_undo = 'Reverter tudo'
         remove_prefix = 'Remover '
+        search_label = 'Buscar ajuste'
+        search_empty = 'Nenhum ajuste encontrado.'
         risk = @{ Safe = 'Seguro'; Moderate = 'Moderado'; Aggressive = 'Agressivo' }
         category = @{
             AI = 'Intelig\u00eancia Artificial'; Telemetry = 'Telemetria'; Services = 'Servi\u00e7os'
@@ -111,8 +113,10 @@ $S = @{
         hero_button = 'Apply now'
         advanced_label = 'Customize'
         btn_safe = 'Check safe ones'; btn_all = 'Check all'; btn_clear = 'Clear'
-        btn_apply = 'Apply checked'; btn_undo = 'Undo everything'
+        btn_apply = 'Apply selected'; btn_undo = 'Undo everything'
         remove_prefix = 'Remove '
+        search_label = 'Find a tweak'
+        search_empty = 'No tweaks found.'
         risk = @{ Safe = 'Safe'; Moderate = 'Moderate'; Aggressive = 'Aggressive' }
         category = @{
             AI = 'AI Features'; Telemetry = 'Telemetry'; Services = 'Services'
@@ -344,6 +348,12 @@ function Get-FriendlyName($lang, $t) {
                         <TextBlock Name="AdvancedLabel" Style="{StaticResource SectionHeader}"/>
                     </Expander.Header>
                     <StackPanel Margin="0,12,0,0">
+                        <StackPanel Margin="0,0,0,12">
+                            <TextBlock Name="SearchLabel" Style="{StaticResource MutedText}" Margin="0,0,0,6"/>
+                            <TextBox Name="SearchBox" Background="#22262C" Foreground="White" CaretBrush="White"
+                                     BorderBrush="#3A3F47" BorderThickness="1" Padding="10,7" FontSize="12.5"
+                                     AutomationProperties.LabeledBy="{Binding ElementName=SearchLabel}"/>
+                        </StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
                             <Button Name="BtnSafe" Style="{StaticResource GhostButton}" Margin="0,0,8,0"/>
                             <Button Name="BtnAll" Style="{StaticResource GhostButton}" Margin="0,0,8,0"/>
@@ -352,6 +362,7 @@ function Get-FriendlyName($lang, $t) {
                             <Button Name="BtnUndo" Style="{StaticResource DangerButton}"/>
                         </StackPanel>
                         <StackPanel Name="TweaksPanel"/>
+                        <TextBlock Name="SearchEmpty" Style="{StaticResource MutedText}" Margin="0,8,0,0" Visibility="Collapsed"/>
                     </StackPanel>
                 </Expander>
             </StackPanel>
@@ -384,10 +395,14 @@ $btnUndo = $window.FindName('BtnUndo')
 $btnLang = $window.FindName('BtnLang')
 $panel = $window.FindName('TweaksPanel')
 $logBox = $window.FindName('LogBox')
+$searchLabel = $window.FindName('SearchLabel')
+$searchBox = $window.FindName('SearchBox')
+$searchEmpty = $window.FindName('SearchEmpty')
 $toggleStyle = $window.Resources['ToggleSwitch']
 
 $script:lang = 'en'
-$script:checkboxes = @()
+$script:rows = @()
+$script:expandedBeforeSearch = $null
 
 function Write-Log($msg) {
     $logBox.AppendText("$msg`r`n")
@@ -395,9 +410,9 @@ function Write-Log($msg) {
 }
 
 function Build-TweaksPanel {
-    $checkedIds = @($script:checkboxes | Where-Object { $_.IsChecked } | ForEach-Object { $_.Tag.Id })
+    $checkedIds = @($script:rows | Where-Object { $_.Checkbox.IsChecked } | ForEach-Object { $_.Id })
     $panel.Children.Clear()
-    $script:checkboxes = @()
+    $script:rows = @()
     $strings = $S[$script:lang]
 
     foreach ($group in $tweaks | Group-Object Category) {
@@ -406,6 +421,7 @@ function Build-TweaksPanel {
 
         $expander = New-Object System.Windows.Controls.Expander
         $expander.Style = $window.Resources['CategoryExpander']
+        $expander.Tag = $group.Name
         $header = New-Object System.Windows.Controls.TextBlock
         $header.Text = "$icon  $label  -  $($group.Count)"
         $header.FontSize = 13
@@ -425,6 +441,8 @@ function Build-TweaksPanel {
             $cb.VerticalAlignment = 'Center'
             $cb.ToolTip = $t.Description
             $cb.IsChecked = ($t.Id -in $checkedIds)
+            $cb.Add_Checked({ Update-ApplyCount })
+            $cb.Add_Unchecked({ Update-ApplyCount })
 
             $label2 = New-Object System.Windows.Controls.TextBlock
             $riskTxt = if ($strings.risk.ContainsKey($t.Risk)) { $strings.risk[$t.Risk] } else { $t.Risk }
@@ -449,12 +467,45 @@ function Build-TweaksPanel {
             [void]$row.Children.Add($label2)
             [void]$row.Children.Add($badge)
             [void]$stack.Children.Add($row)
-            $script:checkboxes += $cb
+            $script:rows += [PSCustomObject]@{
+                Id = $t.Id; Category = $group.Name; Row = $row; Checkbox = $cb
+                Fields = @($t.Id, (Get-FriendlyName $script:lang $t), $t.Name, $t.Description, $label)
+            }
         }
 
         $expander.Content = $stack
         [void]$panel.Children.Add($expander)
     }
+}
+
+function Get-VisibleRows { $script:rows | Where-Object { $_.Row.Visibility -eq 'Visible' } }
+
+function Update-ApplyCount {
+    $count = @($script:rows | Where-Object { $_.Checkbox.IsChecked }).Count
+    $label = $S[$script:lang].btn_apply
+    $btnApply.Content = if ($count -gt 0) { "$label ($count)" } else { $label }
+}
+
+function Update-TweakFilter {
+    $query = $searchBox.Text
+    $searching = -not [string]::IsNullOrWhiteSpace($query)
+    if ($searching -and $null -eq $script:expandedBeforeSearch) {
+        $script:expandedBeforeSearch = @{}
+        foreach ($expander in $panel.Children) { $script:expandedBeforeSearch[$expander.Tag] = $expander.IsExpanded }
+    }
+    foreach ($r in $script:rows) {
+        $r.Row.Visibility = if (-not $searching -or (Test-TweakMatch $query $r.Fields)) { 'Visible' } else { 'Collapsed' }
+    }
+    $hits = 0
+    foreach ($expander in $panel.Children) {
+        $count = @($script:rows | Where-Object { $_.Category -eq $expander.Tag -and $_.Row.Visibility -eq 'Visible' }).Count
+        $hits += $count
+        $expander.Visibility = if ($count -gt 0) { 'Visible' } else { 'Collapsed' }
+        if ($searching) { $expander.IsExpanded = ($count -gt 0) }
+        elseif ($null -ne $script:expandedBeforeSearch) { $expander.IsExpanded = $script:expandedBeforeSearch[$expander.Tag] }
+    }
+    if (-not $searching) { $script:expandedBeforeSearch = $null }
+    $searchEmpty.Visibility = if ($searching -and $hits -eq 0) { 'Visible' } else { 'Collapsed' }
 }
 
 function Set-Language($newLang) {
@@ -466,12 +517,15 @@ function Set-Language($newLang) {
     $heroSubtitle.Text = $strings.hero_subtitle -f $safeTweaks.Count, $osLabel
     $btnHeroApply.Content = $strings.hero_button
     $advancedLabel.Text = $strings.advanced_label
+    $searchLabel.Text = $strings.search_label
+    $searchEmpty.Text = $strings.search_empty
     $btnSafe.Content = $strings.btn_safe
     $btnAll.Content = $strings.btn_all
     $btnNone.Content = $strings.btn_clear
-    $btnApply.Content = $strings.btn_apply
     $btnUndo.Content = $strings.btn_undo
     Build-TweaksPanel
+    Update-TweakFilter
+    Update-ApplyCount
 }
 
 function Invoke-Tweaks($selected) {
@@ -493,11 +547,11 @@ function Invoke-Tweaks($selected) {
     foreach ($t in $selected) {
         Write-Log ($strings.log.applying -f $t.Id, (Get-FriendlyName $script:lang $t))
         try {
-            & $t.Apply
+            Invoke-TweakStep $t.Apply
             $applied++
-            if ($t.Id -notin $logIds) { $log += [PSCustomObject]@{ Id = $t.Id; Name = $t.Name; AppliedAt = (Get-Date).ToString('s') } }
         }
         catch { Write-Log ($strings.log.apply_failed -f $_) }
+        if ($t.Id -notin $logIds) { $log += [PSCustomObject]@{ Id = $t.Id; Name = $t.Name; AppliedAt = (Get-Date).ToString('s') } }
     }
     Save-AppliedLog $logPath $log
     Write-Log ($strings.log.apply_done -f $applied)
@@ -507,17 +561,20 @@ $osBadge.Text = "$osLabel * build $buildNumber"
 Set-Language 'en'
 
 $btnLang.Add_Click({ Set-Language $(if ($script:lang -eq 'pt') { 'en' } else { 'pt' }) })
-$btnSafe.Add_Click({ $script:checkboxes | ForEach-Object { $_.IsChecked = ($_.Tag.Risk -eq 'Safe') } })
-$btnAll.Add_Click({ $script:checkboxes | ForEach-Object { $_.IsChecked = $true } })
-$btnNone.Add_Click({ $script:checkboxes | ForEach-Object { $_.IsChecked = $false } })
+$searchBox.Add_TextChanged({ Update-TweakFilter })
+$searchBox.Add_KeyDown({ param($sender, $e) if ($e.Key -eq 'Escape') { $searchBox.Text = ''; $e.Handled = $true } })
+
+$btnSafe.Add_Click({ Get-VisibleRows | ForEach-Object { $_.Checkbox.IsChecked = ($_.Checkbox.Tag.Risk -eq 'Safe') } })
+$btnAll.Add_Click({ Get-VisibleRows | ForEach-Object { $_.Checkbox.IsChecked = $true } })
+$btnNone.Add_Click({ Get-VisibleRows | ForEach-Object { $_.Checkbox.IsChecked = $false } })
 
 $btnHeroApply.Add_Click({
-    $script:checkboxes | Where-Object { $_.Tag.Risk -eq 'Safe' } | ForEach-Object { $_.IsChecked = $true }
+    $script:rows | Where-Object { $_.Checkbox.Tag.Risk -eq 'Safe' } | ForEach-Object { $_.Checkbox.IsChecked = $true }
     Invoke-Tweaks $safeTweaks
 })
 
 $btnApply.Add_Click({
-    $selected = $script:checkboxes | Where-Object { $_.IsChecked } | ForEach-Object { $_.Tag }
+    $selected = $script:rows | Where-Object { $_.Checkbox.IsChecked } | ForEach-Object { $_.Checkbox.Tag }
     Invoke-Tweaks $selected
 })
 
