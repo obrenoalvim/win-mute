@@ -31,7 +31,7 @@ binário fechado.
 Duas portas de entrada:
 
 - **GUI** (`Start-WinMuteGui.ps1`, ou clique duplo em `START-GUI.bat`).
-  Janela com botão único "Aplicar agora", lista detalhada opcional, pede
+  Janela com botão único "Aplicar agora", lista detalhada opcional com busca por nome, pede
   elevação de admin sozinha (prompt de UAC), troca entre PT-BR e EN num
   clique. Pra quem não manja de PowerShell.
 - **CLI** (`Invoke-WinMute.ps1`). Flags pra rodar sem prompt, ou um
@@ -111,6 +111,10 @@ Rode o PowerShell **como Administrador**.
 
 # Reverte tudo que essa ferramenta já aplicou
 .\Invoke-WinMute.ps1 -Undo
+
+# Mostra o que seria aplicado ou revertido, sem mudar nada
+.\Invoke-WinMute.ps1 -All -WhatIf
+.\Invoke-WinMute.ps1 -Undo -WhatIf
 
 # Pula o ponto de restauração automático (mais rápido, menos seguro)
 .\Invoke-WinMute.ps1 -All -SkipRestorePoint

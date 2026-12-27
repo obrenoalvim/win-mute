@@ -31,7 +31,7 @@ binary.
 Two ways in:
 
 - **GUI** (`Start-WinMuteGui.ps1`, or double-click `START-GUI.bat`). One
-  big "Apply now" button, an optional detailed list, self-elevates to admin,
+  big "Apply now" button, an optional detailed list you can search by name, self-elevates to admin,
   switches between PT-BR and EN with one click. For people who don't want to
   touch PowerShell.
 - **CLI** (`Invoke-WinMute.ps1`). Flags for no-prompt runs, or an
@@ -110,6 +110,10 @@ Run PowerShell **as Administrator**.
 
 # Revert everything this tool has applied
 .\Invoke-WinMute.ps1 -Undo
+
+# Preview what would be applied or reverted, without changing anything
+.\Invoke-WinMute.ps1 -All -WhatIf
+.\Invoke-WinMute.ps1 -Undo -WhatIf
 
 # Skip the automatic System Restore point (faster, less safe)
 .\Invoke-WinMute.ps1 -All -SkipRestorePoint

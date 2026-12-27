@@ -114,3 +114,17 @@ Describe 'Test-RegValue' {
         Test-RegValue -Path 'HKCU:\Software\WinMute\DoesNotExist12345' -Name 'X' -ExpectedValue 1 | Should Be $false
     }
 }
+
+Describe 'Bloatware Apply' {
+    It 'finds Remove-Bloat when the script is called from an open terminal' {
+        $module = Join-Path $root 'modules\Tweaks.Bloatware.ps1'
+        $child = Join-Path $TestDrive 'apply.ps1'
+        @"
+. '$module'
+function Remove-Bloat(`$Name) { `$Name }
+& (Get-BloatwareTweaks | Where-Object Id -eq 'APP01').Apply
+"@ | Set-Content $child
+        (Get-Content $child -Raw) | Should Not Match 'Helpers\.ps1'
+        powershell -NoProfile -Command "& '$child'" | Should Be 'Microsoft.BingWeather'
+    }
+}

@@ -33,7 +33,7 @@ function Get-BloatwareTweaks {
             Id = $_.Id; Category = 'Bloatware'; Risk = 'Moderate'
             Name = "Remove $($_.Name)"
             Description = "Uninstalls the $($_.Name) app ($pkg) for all users and de-provisions it for new accounts."
-            Apply = { Remove-Bloat $pkg }.GetNewClosure()
+            Apply = [scriptblock]::Create("Remove-Bloat '$pkg'")
             Revert = { Write-Host "  Reinstall '$pkg' manually from the Microsoft Store if needed." -ForegroundColor Yellow }.GetNewClosure()
             Test = { -not (Get-AppxPackage -Name $pkg -AllUsers -ErrorAction SilentlyContinue) }.GetNewClosure()
         }
