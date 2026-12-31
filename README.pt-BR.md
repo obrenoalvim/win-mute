@@ -18,6 +18,8 @@ Um kit PowerShell para Windows 10 e 11: Copilot, Recall, Cortana, telemetria, se
 
 [Como funciona](#como-funciona) · [Uso](#uso) · [Segurança](#você-vai-perder-alguma-coisa) · [Perguntas frequentes](#perguntas-frequentes) · [Adicionando um ajuste](#adicionando-um-ajuste)
 
+<img src=".github/social-preview.png" alt="win-mute: Turn off Windows AI, telemetry and bloatware." width="860">
+
 </div>
 
 ---
