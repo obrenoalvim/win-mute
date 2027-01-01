@@ -33,7 +33,7 @@ binário fechado.
 Duas portas de entrada:
 
 - **GUI** (`Start-WinMuteGui.ps1`, ou clique duplo em `START-GUI.bat`).
-  Janela com botão único "Aplicar agora", lista detalhada opcional, pede
+  Janela com botão único "Aplicar agora", lista detalhada opcional com busca por nome, pede
   elevação de admin sozinha (prompt de UAC), troca entre PT-BR e EN num
   clique. Pra quem não manja de PowerShell.
 - **CLI** (`Invoke-WinMute.ps1`). Flags pra rodar sem prompt, ou um
@@ -65,7 +65,7 @@ automático):
 | `Services` | Retail Demo, Maps broker, Fax, indexação da busca, Remote Registry, serviços do Xbox |
 | `ScheduledTasks` | CEIP, Application Experience, prompt de feedback, telemetria do autochk, fila do WER |
 | `Bloatware` | 25 apps de fábrica (apps do Xbox, Bing Weather/News, Solitaire, Skype, Teams consumer, etc) |
-| `Privacy` | Anúncio no Iniciar/tela de bloqueio, seção "Recomendados", menu de clique direito clássico, ícone de Chat na taskbar, ícone de Pessoas (Win10), Widgets, nag do OneDrive, instalação automática de app patrocinado, localização, apps em segundo plano, sync de clipboard na nuvem, gravação do Game Bar, nag de upgrade pro Win11 (Win10), atalho do Edge voltando |
+| `Privacy` | Anúncio no Iniciar/tela de bloqueio, seção "Recomendados", menu de clique direito clássico, ícone de Chat na taskbar, ícone de Pessoas (Win10), Widgets, OneDrive, instalação automática de app patrocinado, localização, apps em segundo plano, sync de clipboard na nuvem, gravação do Game Bar, nag de upgrade pro Win11 (Win10), atalho do Edge voltando |
 
 Adicionado depois de duas rodadas de pesquisa sobre o que usuário realmente
 reclama do Windows (Reddit e imprensa tech, 2025-2026):
@@ -114,6 +114,10 @@ Rode o PowerShell **como Administrador**.
 # Reverte tudo que essa ferramenta já aplicou
 .\Invoke-WinMute.ps1 -Undo
 
+# Mostra o que seria aplicado ou revertido, sem mudar nada
+.\Invoke-WinMute.ps1 -All -WhatIf
+.\Invoke-WinMute.ps1 -Undo -WhatIf
+
 # Pula o ponto de restauração automático (mais rápido, menos seguro)
 .\Invoke-WinMute.ps1 -All -SkipRestorePoint
 ```
@@ -137,7 +141,7 @@ Restore do Windows volta a máquina inteira pro estado anterior.
 
 - **Seguro**: nenhum efeito colateral pra um uso normal de desktop.
 - **Moderado**: desliga algo que você pode realmente usar (indexação da
-  busca, Maps, serviços do Xbox, Family Safety, atualização em segundo plano
+  busca, Maps, sincronização do OneDrive, serviços do Xbox, Family Safety, atualização em segundo plano
   de notificação de email/chat).
 - **Agressivo**: recurso legado ou caso de borda (Fax).
 
@@ -171,7 +175,8 @@ Cria um `[PSCustomObject]` novo com `Id`, `Category`, `Risk`, `Name`,
 `Description`, `Apply`, `Revert`, `Test` no arquivo certo dentro de
 `modules/`. O `Invoke-WinMute.ps1` pega automático, sem passo de
 cadastro. Pra aparecer traduzido na GUI, adiciona o mesmo `Id` no dicionário
-`$S.pt.tweaks` e `$S.en.tweaks` dentro de `Start-WinMuteGui.ps1`.
+`$S.pt.tweaks` e `$S.en.tweaks` dentro de `Start-WinMuteGui.ps1`. Esse arquivo
+fica em ASCII puro, então escreva os acentos como `\u00e7`.
 
 ## Mais ferramentas Windows do mesmo autor
 

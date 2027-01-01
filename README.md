@@ -33,7 +33,7 @@ binary.
 Two ways in:
 
 - **GUI** (`Start-WinMuteGui.ps1`, or double-click `START-GUI.bat`). One
-  big "Apply now" button, an optional detailed list, self-elevates to admin,
+  big "Apply now" button, an optional detailed list you can search by name, self-elevates to admin,
   switches between PT-BR and EN with one click. For people who don't want to
   touch PowerShell.
 - **CLI** (`Invoke-WinMute.ps1`). Flags for no-prompt runs, or an
@@ -64,7 +64,7 @@ auto-filtered):
 | `Services` | Retail Demo, Maps broker, Fax, Windows Search indexing, Remote Registry, Xbox services |
 | `ScheduledTasks` | CEIP, Application Experience, feedback prompts, autochk telemetry, WER queue |
 | `Bloatware` | 25 inbox Appx apps (Xbox apps, Bing Weather/News, Solitaire, Skype, Teams consumer, etc.) |
-| `Privacy` | Start/lock screen ads, Start "Recommended" section, classic right-click menu, taskbar Chat icon, People icon (Win10), Widgets board, OneDrive nags, sponsored app auto-install, location, background apps, clipboard cloud sync, Game DVR background recording, Windows 11 upgrade nag (Win10), recurring Edge desktop shortcut |
+| `Privacy` | Start/lock screen ads, Start "Recommended" section, classic right-click menu, taskbar Chat icon, People icon (Win10), Widgets board, OneDrive, sponsored app auto-install, location, background apps, clipboard cloud sync, Game DVR background recording, Windows 11 upgrade nag (Win10), recurring Edge desktop shortcut |
 
 Added after two rounds of "what do people actually complain about" research
 (Reddit and tech-press roundups, 2025-2026):
@@ -113,6 +113,10 @@ Run PowerShell **as Administrator**.
 # Revert everything this tool has applied
 .\Invoke-WinMute.ps1 -Undo
 
+# Preview what would be applied or reverted, without changing anything
+.\Invoke-WinMute.ps1 -All -WhatIf
+.\Invoke-WinMute.ps1 -Undo -WhatIf
+
 # Skip the automatic System Restore point (faster, less safe)
 .\Invoke-WinMute.ps1 -All -SkipRestorePoint
 ```
@@ -136,7 +140,7 @@ whole machine back.
 
 - **Safe**: no functional downside for typical desktop use.
 - **Moderate**: turns off something you might actually use (Windows Search
-  indexing, Maps, Xbox services, Family Safety, background app refresh for
+  indexing, Maps, OneDrive sync, Xbox services, Family Safety, background app refresh for
   mail/chat notifications).
 - **Aggressive**: legacy or edge-case features (Fax).
 
@@ -170,7 +174,8 @@ Add a new `[PSCustomObject]` with `Id`, `Category`, `Risk`, `Name`,
 `Description`, `Apply`, `Revert`, `Test` to the matching file in `modules/`.
 `Invoke-WinMute.ps1` picks it up automatically, no registration step.
 To show a translated label in the GUI, add the same `Id` to both
-`$S.pt.tweaks` and `$S.en.tweaks` in `Start-WinMuteGui.ps1`.
+`$S.pt.tweaks` and `$S.en.tweaks` in `Start-WinMuteGui.ps1`. That file stays
+plain ASCII, so write accents as `\u00e7`.
 
 ## More Windows tools by the same author
 

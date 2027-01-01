@@ -17,12 +17,23 @@ function Test-RegValue {
     return ($item.$Name -eq $ExpectedValue)
 }
 
+$script:stepFailures = @()
+
+function Invoke-TweakStep {
+    param([Parameter(Mandatory)][scriptblock]$Block)
+    $ErrorActionPreference = 'Stop'
+    $script:stepFailures = @()
+    & $Block
+    if ($script:stepFailures.Count -gt 0) { throw ($script:stepFailures -join '; ') }
+}
+
 function Disable-Svc {
     param([Parameter(Mandatory)][string]$Name)
     $svc = Get-Service -Name $Name -ErrorAction SilentlyContinue
     if ($svc) {
-        Stop-Service -Name $Name -Force -ErrorAction SilentlyContinue
-        Set-Service -Name $Name -StartupType Disabled -ErrorAction SilentlyContinue
+        try { Stop-Service -Name $Name -Force -ErrorAction Stop } catch { }
+        try { Set-Service -Name $Name -StartupType Disabled -ErrorAction Stop }
+        catch { $script:stepFailures += "Could not disable service ${Name}: $_" }
     }
 }
 
@@ -30,25 +41,42 @@ function Enable-Svc {
     param([Parameter(Mandatory)][string]$Name, [string]$StartupType = 'Manual')
     $svc = Get-Service -Name $Name -ErrorAction SilentlyContinue
     if ($svc) {
-        Set-Service -Name $Name -StartupType $StartupType -ErrorAction SilentlyContinue
-        if ($StartupType -eq 'Automatic') { Start-Service -Name $Name -ErrorAction SilentlyContinue }
+        try { Set-Service -Name $Name -StartupType $StartupType -ErrorAction Stop }
+        catch { $script:stepFailures += "Could not set service $Name to ${StartupType}: $_" }
+        if ($StartupType -eq 'Automatic') {
+            try { Start-Service -Name $Name -ErrorAction Stop } catch { }
+        }
     }
 }
 
 function Disable-Task {
     param([Parameter(Mandatory)][string]$TaskPath, [Parameter(Mandatory)][string]$TaskName)
-    Get-ScheduledTask -TaskPath $TaskPath -TaskName $TaskName -ErrorAction SilentlyContinue | Disable-ScheduledTask -ErrorAction SilentlyContinue | Out-Null
+    $task = Get-ScheduledTask -TaskPath $TaskPath -TaskName $TaskName -ErrorAction SilentlyContinue
+    if ($task) {
+        try { $task | Disable-ScheduledTask -ErrorAction Stop | Out-Null }
+        catch { $script:stepFailures += "Could not disable task ${TaskName}: $_" }
+    }
 }
 
 function Enable-Task {
     param([Parameter(Mandatory)][string]$TaskPath, [Parameter(Mandatory)][string]$TaskName)
-    Get-ScheduledTask -TaskPath $TaskPath -TaskName $TaskName -ErrorAction SilentlyContinue | Enable-ScheduledTask -ErrorAction SilentlyContinue | Out-Null
+    $task = Get-ScheduledTask -TaskPath $TaskPath -TaskName $TaskName -ErrorAction SilentlyContinue
+    if ($task) {
+        try { $task | Enable-ScheduledTask -ErrorAction Stop | Out-Null }
+        catch { $script:stepFailures += "Could not enable task ${TaskName}: $_" }
+    }
 }
 
 function Remove-Bloat {
     param([Parameter(Mandatory)][string]$Name)
-    Get-AppxPackage -Name $Name -AllUsers -ErrorAction SilentlyContinue | Remove-AppxPackage -AllUsers -ErrorAction SilentlyContinue
-    Get-AppxProvisionedPackage -Online -ErrorAction SilentlyContinue | Where-Object DisplayName -eq $Name | Remove-AppxProvisionedPackage -Online -ErrorAction SilentlyContinue | Out-Null
+    try { Get-AppxPackage -Name $Name -AllUsers -ErrorAction SilentlyContinue | Remove-AppxPackage -AllUsers -ErrorAction Stop }
+    catch { $script:stepFailures += "Could not remove app ${Name}: $_" }
+    try {
+        foreach ($package in Get-AppxProvisionedPackage -Online -ErrorAction SilentlyContinue | Where-Object DisplayName -eq $Name) {
+            $package | Remove-AppxProvisionedPackage -Online -ErrorAction Stop | Out-Null
+        }
+    }
+    catch { $script:stepFailures += "Could not remove provisioned app ${Name}: $_" }
 }
 
 function Get-WindowsBuildNumber {
@@ -96,7 +124,52 @@ function Undo-AppliedTweak {
         $tweak = $Tweaks | Where-Object { $_.Id -eq $entry.Id } | Select-Object -First 1
         if (-not $tweak) { $entry; continue }
         & $OnStart $tweak | Out-Null
-        try { & $tweak.Revert | Out-Null }
+        try { Invoke-TweakStep $tweak.Revert | Out-Null }
         catch { & $OnFail $tweak $_ | Out-Null; $entry }
     }
+}
+
+function Get-ApplyPreview {
+    param([object[]]$Tweaks)
+    $ErrorActionPreference = 'Stop'
+    $applied = 0
+    foreach ($tweak in $Tweaks) {
+        $line = "Would apply $($tweak.Id) - $($tweak.Name) [$($tweak.Risk)]"
+        $isApplied = try { [bool](& $tweak.Test) } catch { $false }
+        if ($isApplied) { $applied++; $line += ' (already applied)' }
+        $line
+    }
+    "Preview only: $($Tweaks.Count) tweak(s), $applied already applied. Nothing was changed."
+}
+
+function Get-UndoPreview {
+    param([object[]]$Entries, [object[]]$Tweaks)
+    foreach ($entry in $Entries) {
+        $tweak = $Tweaks | Where-Object { $_.Id -eq $entry.Id } | Select-Object -First 1
+        if ($tweak) { "Would revert $($tweak.Id) - $($tweak.Name)" }
+        else { "Would revert $($entry.Id) - $($entry.Name) (unknown tweak, would stay in the log)" }
+    }
+}
+
+function Resolve-TweakId {
+    param([string[]]$Ids, [object[]]$Tweaks)
+    $list = @($Ids -split ',' | ForEach-Object { $_.Trim() } | Where-Object { $_ })
+    $known = @($Tweaks | ForEach-Object { $_.Id })
+    [PSCustomObject]@{ Ids = $list; Unknown = @($list | Where-Object { $_ -notin $known }) }
+}
+
+function ConvertTo-SearchKey {
+    param([string]$Text)
+    ("$Text".Normalize([Text.NormalizationForm]::FormD) -replace '\p{Mn}', '').ToLowerInvariant()
+}
+
+function Test-TweakMatch {
+    param([string]$Query, [string[]]$Fields)
+    $words = @((ConvertTo-SearchKey $Query) -split '\s+' | Where-Object { $_ })
+    if ($words.Count -eq 0) { return $true }
+    $haystack = @($Fields | ForEach-Object { ConvertTo-SearchKey $_ })
+    foreach ($word in $words) {
+        if (-not ($haystack | Where-Object { $_.Contains($word) })) { return $false }
+    }
+    return $true
 }

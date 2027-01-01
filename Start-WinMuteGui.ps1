@@ -51,57 +51,59 @@ $categoryIcon = @{
 # technical/English on purpose - this dictionary only feeds the friendly GUI.
 $S = @{
     pt = @{
-        tagline = 'Desliga IA, coleta de dados e programas de fabrica do Windows, num clique.'
-        hero_title = 'Protecao recomendada'
+        tagline = 'Desliga IA, coleta de dados e programas de f\u00e1brica do Windows, num clique.'
+        hero_title = 'Prote\u00e7\u00e3o recomendada'
         hero_subtitle = '{0} ajustes sem efeito colateral, prontos pra {1}.'
         hero_button = 'Aplicar agora'
         advanced_label = 'Personalizar ajustes'
         btn_safe = 'Marcar seguros'; btn_all = 'Marcar tudo'; btn_clear = 'Limpar'
         btn_apply = 'Aplicar marcados'; btn_undo = 'Reverter tudo'
         remove_prefix = 'Remover '
+        search_label = 'Buscar ajuste'
+        search_empty = 'Nenhum ajuste encontrado.'
         risk = @{ Safe = 'Seguro'; Moderate = 'Moderado'; Aggressive = 'Agressivo' }
         category = @{
-            AI = 'Inteligencia Artificial'; Telemetry = 'Telemetria'; Services = 'Servicos'
-            ScheduledTasks = 'Tarefas agendadas'; Bloatware = 'Programas de fabrica'; Privacy = 'Privacidade'
+            AI = 'Intelig\u00eancia Artificial'; Telemetry = 'Telemetria'; Services = 'Servi\u00e7os'
+            ScheduledTasks = 'Tarefas agendadas'; Bloatware = 'Programas de f\u00e1brica'; Privacy = 'Privacidade'
         }
         log = @{
-            creating_restore = 'Criando ponto de restauracao...'
-            restore_created = 'Ponto de restauracao criado.'
-            restore_failed = 'Nao foi possivel criar o ponto de restauracao ({0})'
+            creating_restore = 'Criando ponto de restaura\u00e7\u00e3o...'
+            restore_created = 'Ponto de restaura\u00e7\u00e3o criado.'
+            restore_failed = 'N\u00e3o foi poss\u00edvel criar o ponto de restaura\u00e7\u00e3o ({0})'
             applying = 'Aplicando {0} - {1}'
             apply_failed = '  Falhou: {0}'
-            apply_done = 'Concluido. {0} ajuste(s) aplicado(s).'
+            apply_done = 'Conclu\u00eddo. {0} ajuste(s) aplicado(s).'
             reverting = 'Revertendo {0} - {1}'
-            revert_done = 'Reversao concluida.'
-            revert_partial = '{0} ajuste(s) nao revertido(s), ainda no registro: {1}'
+            revert_done = 'Revers\u00e3o conclu\u00edda.'
+            revert_partial = '{0} ajuste(s) n\u00e3o revertido(s), ainda no registro: {1}'
             nothing_selected = 'Nada selecionado.'
             nothing_to_undo = 'Nada para reverter.'
         }
         tweaks = @{
-            AI01 = 'Copilot (assistente de IA)'; AI02 = 'Recall (fotos automaticas da tela)'
+            AI01 = 'Copilot (assistente de IA)'; AI02 = 'Recall (fotos autom\u00e1ticas da tela)'
             AI03 = 'Click To Do (IA sobre a tela)'; AI04 = 'Cortana'
-            AI05 = 'Resultado do Bing na busca do Iniciar'; AI06 = 'Botao do Copilot na barra de tarefas'
-            AI07 = 'IA generativa no Paint e no Fotos'; AI08 = 'Destaques de busca (noticias na caixa de busca)'
-            AI09 = 'Sugestao de IA ao copiar texto'; AI10 = 'Sugestao do Bing na caixa de busca'
-            TEL01 = 'Nivel de dados de diagnostico (minimo)'; TEL02 = 'Servico de telemetria (DiagTrack)'
-            TEL03 = 'Servico de notificacao WAP'; TEL04 = 'ID de publicidade'
-            TEL05 = 'Historico de atividades (Timeline)'; TEL06 = 'Sugestao personalizada com seus dados'
-            TEL07 = 'Pesquisa de feedback e coleta CEIP'; TEL08 = 'Envio de relatorio de erro do Windows'
-            TEL09 = 'Coleta do que voce digita e escreve a mao'; TEL10 = 'Apps verem diagnostico de outros apps'
-            SVC01 = 'Modo demonstracao de loja'; SVC02 = 'Download automatico de mapas offline'
-            SVC03 = 'Servico de fax'; SVC04 = 'Indexacao da busca do Windows'
-            SVC05 = 'Acesso remoto ao registro'; SVC06 = 'Servicos do Xbox'
-            SVC07 = 'Servico de diagnostico automatico'
+            AI05 = 'Resultado do Bing na busca do Iniciar'; AI06 = 'Bot\u00e3o do Copilot na barra de tarefas'
+            AI07 = 'IA generativa no Paint'; AI08 = 'Destaques de busca (not\u00edcias na caixa de busca)'
+            AI09 = 'Sugest\u00e3o de IA ao copiar texto'; AI10 = 'Sugest\u00e3o do Bing na caixa de busca'
+            TEL01 = 'N\u00edvel de dados de diagn\u00f3stico (m\u00ednimo)'; TEL02 = 'Servi\u00e7o de telemetria (DiagTrack)'
+            TEL03 = 'Servi\u00e7o de notifica\u00e7\u00e3o WAP'; TEL04 = 'ID de publicidade'
+            TEL05 = 'Hist\u00f3rico de atividades (Timeline)'; TEL06 = 'Sugest\u00e3o personalizada com seus dados'
+            TEL07 = 'Pesquisa de feedback e coleta CEIP'; TEL08 = 'Envio de relat\u00f3rio de erro do Windows'
+            TEL09 = 'Coleta do que voc\u00ea digita e escreve \u00e0 m\u00e3o'; TEL10 = 'Apps verem diagn\u00f3stico de outros apps'
+            SVC01 = 'Modo demonstra\u00e7\u00e3o de loja'; SVC02 = 'Download autom\u00e1tico de mapas offline'
+            SVC03 = 'Servi\u00e7o de fax'; SVC04 = 'Indexa\u00e7\u00e3o da busca do Windows'
+            SVC05 = 'Acesso remoto ao registro'; SVC06 = 'Servi\u00e7os do Xbox'
+            SVC07 = 'Servi\u00e7o de diagn\u00f3stico autom\u00e1tico'
             TASK01 = 'Tarefa do programa de melhoria (CEIP)'; TASK02 = 'Tarefa de compatibilidade de apps'
-            TASK03 = 'Notificacao pedindo avaliacao do Windows'; TASK04 = 'Telemetria da verificacao de disco'
-            TASK05 = 'Fila de envio de relatorio de erro'; TASK06 = 'Monitoramento do Family Safety'
-            PRIV01 = 'Anuncio no Iniciar e na tela de bloqueio'; PRIV02 = 'Painel de Widgets'
-            PRIV03 = 'OneDrive abrindo sozinho e pedindo backup'; PRIV04 = 'Rastreamento de localizacao'
-            PRIV05 = 'Apps rodando em segundo plano'; PRIV06 = 'Area de transferencia na nuvem'
-            PRIV07 = 'Menu de clique direito classico'; PRIV08 = 'Secao "Recomendados" no Iniciar'
-            PRIV09 = 'Icone de Chat/Teams na barra de tarefas'; PRIV10 = 'Instalacao automatica de app patrocinado'
-            PRIV11 = 'Gravacao em segundo plano do Game Bar'; PRIV12 = 'Aviso insistente pra atualizar pro Windows 11'
-            PRIV13 = 'Icone de Pessoas na barra de tarefas'; PRIV14 = 'Atalho do Edge voltando na area de trabalho'
+            TASK03 = 'Notifica\u00e7\u00e3o pedindo avalia\u00e7\u00e3o do Windows'; TASK04 = 'Telemetria da verifica\u00e7\u00e3o de disco'
+            TASK05 = 'Fila de envio de relat\u00f3rio de erro'; TASK06 = 'Monitoramento do Family Safety'
+            PRIV01 = 'An\u00fancio no Iniciar e na tela de bloqueio'; PRIV02 = 'Painel de Widgets'
+            PRIV03 = 'OneDrive (a sincroniza\u00e7\u00e3o tamb\u00e9m para)'; PRIV04 = 'Rastreamento de localiza\u00e7\u00e3o'
+            PRIV05 = 'Apps rodando em segundo plano'; PRIV06 = '\u00c1rea de transfer\u00eancia na nuvem'
+            PRIV07 = 'Menu de clique direito cl\u00e1ssico'; PRIV08 = 'Se\u00e7\u00e3o "Recomendados" no Iniciar'
+            PRIV09 = '\u00cdcone de Chat/Teams na barra de tarefas'; PRIV10 = 'Instala\u00e7\u00e3o autom\u00e1tica de app patrocinado'
+            PRIV11 = 'Grava\u00e7\u00e3o em segundo plano do Game Bar'; PRIV12 = 'Aviso insistente pra atualizar pro Windows 11'
+            PRIV13 = '\u00cdcone de Pessoas na barra de tarefas'; PRIV14 = 'Atalho do Edge voltando na \u00e1rea de trabalho'
         }
     }
     en = @{
@@ -111,8 +113,10 @@ $S = @{
         hero_button = 'Apply now'
         advanced_label = 'Customize'
         btn_safe = 'Check safe ones'; btn_all = 'Check all'; btn_clear = 'Clear'
-        btn_apply = 'Apply checked'; btn_undo = 'Undo everything'
+        btn_apply = 'Apply selected'; btn_undo = 'Undo everything'
         remove_prefix = 'Remove '
+        search_label = 'Find a tweak'
+        search_empty = 'No tweaks found.'
         risk = @{ Safe = 'Safe'; Moderate = 'Moderate'; Aggressive = 'Aggressive' }
         category = @{
             AI = 'AI Features'; Telemetry = 'Telemetry'; Services = 'Services'
@@ -135,7 +139,7 @@ $S = @{
             AI01 = 'Copilot (AI assistant)'; AI02 = 'Recall (automatic screen snapshots)'
             AI03 = 'Click To Do (AI screen overlay)'; AI04 = 'Cortana'
             AI05 = 'Bing results in Start search'; AI06 = 'Copilot button on the taskbar'
-            AI07 = 'Generative AI in Paint and Photos'; AI08 = 'Search Highlights (news in the search box)'
+            AI07 = 'Generative AI in Paint'; AI08 = 'Search Highlights (news in the search box)'
             AI09 = 'AI suggestions when copying text'; AI10 = 'Bing suggestions in the search box'
             TEL01 = 'Diagnostic data level (minimum)'; TEL02 = 'Telemetry service (DiagTrack)'
             TEL03 = 'WAP push notification service'; TEL04 = 'Advertising ID'
@@ -150,7 +154,7 @@ $S = @{
             TASK03 = '"Rate Windows" notification tasks'; TASK04 = 'Disk-check telemetry task'
             TASK05 = 'Error report queue task'; TASK06 = 'Family Safety monitoring task'
             PRIV01 = 'Ads in Start menu and lock screen'; PRIV02 = 'Widgets board'
-            PRIV03 = 'OneDrive auto-launch and backup nags'; PRIV04 = 'Location tracking'
+            PRIV03 = 'OneDrive (file sync stops too)'; PRIV04 = 'Location tracking'
             PRIV05 = 'Apps running in the background'; PRIV06 = 'Cloud clipboard sync'
             PRIV07 = 'Classic right-click menu'; PRIV08 = '"Recommended" section in Start'
             PRIV09 = 'Chat/Teams icon on the taskbar'; PRIV10 = 'Automatic sponsored app installs'
@@ -159,6 +163,16 @@ $S = @{
         }
     }
 }
+
+# The file stays pure ASCII so PowerShell 5.1 reads it right in any code page;
+# accents are written as \uXXXX and decoded here.
+function Expand-Escapes($node) {
+    foreach ($key in @($node.Keys)) {
+        if ($node[$key] -is [hashtable]) { Expand-Escapes $node[$key] }
+        else { $node[$key] = [regex]::Replace($node[$key], '\\u([0-9a-f]{4})', { param($m) [string][char][Convert]::ToInt32($m.Groups[1].Value, 16) }) }
+    }
+}
+Expand-Escapes $S.pt
 
 function Get-FriendlyName($lang, $t) {
     $strings = $S[$lang]
@@ -334,6 +348,12 @@ function Get-FriendlyName($lang, $t) {
                         <TextBlock Name="AdvancedLabel" Style="{StaticResource SectionHeader}"/>
                     </Expander.Header>
                     <StackPanel Margin="0,12,0,0">
+                        <StackPanel Margin="0,0,0,12">
+                            <TextBlock Name="SearchLabel" Style="{StaticResource MutedText}" Margin="0,0,0,6"/>
+                            <TextBox Name="SearchBox" Background="#22262C" Foreground="White" CaretBrush="White"
+                                     BorderBrush="#3A3F47" BorderThickness="1" Padding="10,7" FontSize="12.5"
+                                     AutomationProperties.LabeledBy="{Binding ElementName=SearchLabel}"/>
+                        </StackPanel>
                         <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
                             <Button Name="BtnSafe" Style="{StaticResource GhostButton}" Margin="0,0,8,0"/>
                             <Button Name="BtnAll" Style="{StaticResource GhostButton}" Margin="0,0,8,0"/>
@@ -342,6 +362,7 @@ function Get-FriendlyName($lang, $t) {
                             <Button Name="BtnUndo" Style="{StaticResource DangerButton}"/>
                         </StackPanel>
                         <StackPanel Name="TweaksPanel"/>
+                        <TextBlock Name="SearchEmpty" Style="{StaticResource MutedText}" Margin="0,8,0,0" Visibility="Collapsed"/>
                     </StackPanel>
                 </Expander>
             </StackPanel>
@@ -374,10 +395,14 @@ $btnUndo = $window.FindName('BtnUndo')
 $btnLang = $window.FindName('BtnLang')
 $panel = $window.FindName('TweaksPanel')
 $logBox = $window.FindName('LogBox')
+$searchLabel = $window.FindName('SearchLabel')
+$searchBox = $window.FindName('SearchBox')
+$searchEmpty = $window.FindName('SearchEmpty')
 $toggleStyle = $window.Resources['ToggleSwitch']
 
 $script:lang = 'en'
-$script:checkboxes = @()
+$script:rows = @()
+$script:expandedBeforeSearch = $null
 
 function Write-Log($msg) {
     $logBox.AppendText("$msg`r`n")
@@ -385,9 +410,9 @@ function Write-Log($msg) {
 }
 
 function Build-TweaksPanel {
-    $checkedIds = @($script:checkboxes | Where-Object { $_.IsChecked } | ForEach-Object { $_.Tag.Id })
+    $checkedIds = @($script:rows | Where-Object { $_.Checkbox.IsChecked } | ForEach-Object { $_.Id })
     $panel.Children.Clear()
-    $script:checkboxes = @()
+    $script:rows = @()
     $strings = $S[$script:lang]
 
     foreach ($group in $tweaks | Group-Object Category) {
@@ -396,6 +421,7 @@ function Build-TweaksPanel {
 
         $expander = New-Object System.Windows.Controls.Expander
         $expander.Style = $window.Resources['CategoryExpander']
+        $expander.Tag = $group.Name
         $header = New-Object System.Windows.Controls.TextBlock
         $header.Text = "$icon  $label  -  $($group.Count)"
         $header.FontSize = 13
@@ -415,6 +441,8 @@ function Build-TweaksPanel {
             $cb.VerticalAlignment = 'Center'
             $cb.ToolTip = $t.Description
             $cb.IsChecked = ($t.Id -in $checkedIds)
+            $cb.Add_Checked({ Update-ApplyCount })
+            $cb.Add_Unchecked({ Update-ApplyCount })
 
             $label2 = New-Object System.Windows.Controls.TextBlock
             $riskTxt = if ($strings.risk.ContainsKey($t.Risk)) { $strings.risk[$t.Risk] } else { $t.Risk }
@@ -439,12 +467,45 @@ function Build-TweaksPanel {
             [void]$row.Children.Add($label2)
             [void]$row.Children.Add($badge)
             [void]$stack.Children.Add($row)
-            $script:checkboxes += $cb
+            $script:rows += [PSCustomObject]@{
+                Id = $t.Id; Category = $group.Name; Row = $row; Checkbox = $cb
+                Fields = @($t.Id, (Get-FriendlyName $script:lang $t), $t.Name, $t.Description, $label)
+            }
         }
 
         $expander.Content = $stack
         [void]$panel.Children.Add($expander)
     }
+}
+
+function Get-VisibleRows { $script:rows | Where-Object { $_.Row.Visibility -eq 'Visible' } }
+
+function Update-ApplyCount {
+    $count = @($script:rows | Where-Object { $_.Checkbox.IsChecked }).Count
+    $label = $S[$script:lang].btn_apply
+    $btnApply.Content = if ($count -gt 0) { "$label ($count)" } else { $label }
+}
+
+function Update-TweakFilter {
+    $query = $searchBox.Text
+    $searching = -not [string]::IsNullOrWhiteSpace($query)
+    if ($searching -and $null -eq $script:expandedBeforeSearch) {
+        $script:expandedBeforeSearch = @{}
+        foreach ($expander in $panel.Children) { $script:expandedBeforeSearch[$expander.Tag] = $expander.IsExpanded }
+    }
+    foreach ($r in $script:rows) {
+        $r.Row.Visibility = if (-not $searching -or (Test-TweakMatch $query $r.Fields)) { 'Visible' } else { 'Collapsed' }
+    }
+    $hits = 0
+    foreach ($expander in $panel.Children) {
+        $count = @($script:rows | Where-Object { $_.Category -eq $expander.Tag -and $_.Row.Visibility -eq 'Visible' }).Count
+        $hits += $count
+        $expander.Visibility = if ($count -gt 0) { 'Visible' } else { 'Collapsed' }
+        if ($searching) { $expander.IsExpanded = ($count -gt 0) }
+        elseif ($null -ne $script:expandedBeforeSearch) { $expander.IsExpanded = $script:expandedBeforeSearch[$expander.Tag] }
+    }
+    if (-not $searching) { $script:expandedBeforeSearch = $null }
+    $searchEmpty.Visibility = if ($searching -and $hits -eq 0) { 'Visible' } else { 'Collapsed' }
 }
 
 function Set-Language($newLang) {
@@ -456,12 +517,15 @@ function Set-Language($newLang) {
     $heroSubtitle.Text = $strings.hero_subtitle -f $safeTweaks.Count, $osLabel
     $btnHeroApply.Content = $strings.hero_button
     $advancedLabel.Text = $strings.advanced_label
+    $searchLabel.Text = $strings.search_label
+    $searchEmpty.Text = $strings.search_empty
     $btnSafe.Content = $strings.btn_safe
     $btnAll.Content = $strings.btn_all
     $btnNone.Content = $strings.btn_clear
-    $btnApply.Content = $strings.btn_apply
     $btnUndo.Content = $strings.btn_undo
     Build-TweaksPanel
+    Update-TweakFilter
+    Update-ApplyCount
 }
 
 function Invoke-Tweaks($selected) {
@@ -478,34 +542,39 @@ function Invoke-Tweaks($selected) {
 
     $log = @(Get-AppliedLog $logPath)
     $logIds = @($log | ForEach-Object { $_.Id })
+    $applied = 0
 
     foreach ($t in $selected) {
         Write-Log ($strings.log.applying -f $t.Id, (Get-FriendlyName $script:lang $t))
         try {
-            & $t.Apply
-            if ($t.Id -notin $logIds) { $log += [PSCustomObject]@{ Id = $t.Id; Name = $t.Name; AppliedAt = (Get-Date).ToString('s') } }
+            Invoke-TweakStep $t.Apply
+            $applied++
         }
         catch { Write-Log ($strings.log.apply_failed -f $_) }
+        if ($t.Id -notin $logIds) { $log += [PSCustomObject]@{ Id = $t.Id; Name = $t.Name; AppliedAt = (Get-Date).ToString('s') } }
     }
     Save-AppliedLog $logPath $log
-    Write-Log ($strings.log.apply_done -f @($selected).Count)
+    Write-Log ($strings.log.apply_done -f $applied)
 }
 
 $osBadge.Text = "$osLabel * build $buildNumber"
 Set-Language 'en'
 
 $btnLang.Add_Click({ Set-Language $(if ($script:lang -eq 'pt') { 'en' } else { 'pt' }) })
-$btnSafe.Add_Click({ $script:checkboxes | ForEach-Object { $_.IsChecked = ($_.Tag.Risk -eq 'Safe') } })
-$btnAll.Add_Click({ $script:checkboxes | ForEach-Object { $_.IsChecked = $true } })
-$btnNone.Add_Click({ $script:checkboxes | ForEach-Object { $_.IsChecked = $false } })
+$searchBox.Add_TextChanged({ Update-TweakFilter })
+$searchBox.Add_KeyDown({ param($sender, $e) if ($e.Key -eq 'Escape') { $searchBox.Text = ''; $e.Handled = $true } })
+
+$btnSafe.Add_Click({ Get-VisibleRows | ForEach-Object { $_.Checkbox.IsChecked = ($_.Checkbox.Tag.Risk -eq 'Safe') } })
+$btnAll.Add_Click({ Get-VisibleRows | ForEach-Object { $_.Checkbox.IsChecked = $true } })
+$btnNone.Add_Click({ Get-VisibleRows | ForEach-Object { $_.Checkbox.IsChecked = $false } })
 
 $btnHeroApply.Add_Click({
-    $script:checkboxes | Where-Object { $_.Tag.Risk -eq 'Safe' } | ForEach-Object { $_.IsChecked = $true }
+    $script:rows | Where-Object { $_.Checkbox.Tag.Risk -eq 'Safe' } | ForEach-Object { $_.Checkbox.IsChecked = $true }
     Invoke-Tweaks $safeTweaks
 })
 
 $btnApply.Add_Click({
-    $selected = $script:checkboxes | Where-Object { $_.IsChecked } | ForEach-Object { $_.Tag }
+    $selected = $script:rows | Where-Object { $_.Checkbox.IsChecked } | ForEach-Object { $_.Checkbox.Tag }
     Invoke-Tweaks $selected
 })
 

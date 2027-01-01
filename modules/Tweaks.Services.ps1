@@ -37,7 +37,7 @@ function Get-ServiceTweaks {
             Name = 'Disable Remote Registry service'
             Description = 'Allows remote editing of the registry; disabled by default good practice.'
             Apply = { Disable-Svc 'RemoteRegistry' }
-            Revert = { Enable-Svc 'RemoteRegistry' 'Manual' }
+            Revert = { Enable-Svc 'RemoteRegistry' 'Disabled' }
             Test = { (Get-Service RemoteRegistry -ErrorAction SilentlyContinue).StartType -eq 'Disabled' }
         }
         [PSCustomObject]@{

@@ -5,7 +5,7 @@ function Get-TelemetryTweaks {
             Name = 'Set diagnostic data to Security/Basic (lowest allowed)'
             Description = 'Lowers AllowTelemetry to the minimum level accepted by the SKU.'
             Apply = { Set-Reg 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\DataCollection' 'AllowTelemetry' 0 }
-            Revert = { Set-Reg 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\DataCollection' 'AllowTelemetry' 3 }
+            Revert = { Remove-Reg 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\DataCollection' 'AllowTelemetry' }
             Test = { Test-RegValue 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\DataCollection' 'AllowTelemetry' 0 }
         }
         [PSCustomObject]@{

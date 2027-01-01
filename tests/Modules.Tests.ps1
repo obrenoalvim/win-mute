@@ -50,6 +50,25 @@ Describe 'Tweak module shape' {
         $incomplete.Count | Should Be 0
     }
 
+    It 'keeps OneDrive removal out of the safe set' {
+        ($all | Where-Object Id -eq 'PRIV03').Risk | Should Not Be 'Safe'
+    }
+
+    It 'undo never leaves Remote Registry able to start' {
+        $script:startup = $null
+        function Enable-Svc { param($Name, $StartupType) $script:startup = $StartupType }
+        & ($all | Where-Object Id -eq 'SVC05').Revert
+        $script:startup | Should Be 'Disabled'
+    }
+
+    It 'writes the Paint policies where Windows reads them' {
+        $script:written = @()
+        function Set-Reg { param($Path, $Name, $Value) $script:written += "$Path\$Name" }
+        & ($all | Where-Object Id -eq 'AI07').Apply
+        $script:written.Count | Should Be 3
+        @($script:written | Where-Object { $_ -notlike 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Paint\*' }).Count | Should Be 0
+    }
+
     It 'only uses known OS tags when present' {
         $badOS = $all | Where-Object { $_.PSObject.Properties.Match('OS').Count -and $_.OS -notin @('Win10', 'Win11', 'Both') }
         $badOS.Count | Should Be 0
@@ -93,5 +112,19 @@ Describe 'Get-WindowsMajor / Get-WindowsBuildNumber' {
 Describe 'Test-RegValue' {
     It 'returns false for a registry path that does not exist' {
         Test-RegValue -Path 'HKCU:\Software\WinMute\DoesNotExist12345' -Name 'X' -ExpectedValue 1 | Should Be $false
+    }
+}
+
+Describe 'Bloatware Apply' {
+    It 'finds Remove-Bloat when the script is called from an open terminal' {
+        $module = Join-Path $root 'modules\Tweaks.Bloatware.ps1'
+        $child = Join-Path $TestDrive 'apply.ps1'
+        @"
+. '$module'
+function Remove-Bloat(`$Name) { `$Name }
+& (Get-BloatwareTweaks | Where-Object Id -eq 'APP01').Apply
+"@ | Set-Content $child
+        (Get-Content $child -Raw) | Should Not Match 'Helpers\.ps1'
+        powershell -NoProfile -Command "& '$child'" | Should Be 'Microsoft.BingWeather'
     }
 }

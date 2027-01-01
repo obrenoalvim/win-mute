@@ -23,9 +23,9 @@ function Get-PrivacyTweaks {
             Test = { Test-RegValue 'HKLM:\SOFTWARE\Policies\Microsoft\Dsh' 'AllowNewsAndInterests' 0 }
         }
         [PSCustomObject]@{
-            Id = 'PRIV03'; Category = 'Privacy'; Risk = 'Safe'
-            Name = 'Disable OneDrive auto-start and backup nags'
-            Description = 'Prevents OneDrive from launching at sign-in and nagging to back up folders.'
+            Id = 'PRIV03'; Category = 'Privacy'; Risk = 'Moderate'
+            Name = 'Disable OneDrive'
+            Description = 'Turns off OneDrive completely: no auto-start, no backup nags and no file sync. Skip it if you use OneDrive.'
             Apply = { Set-Reg 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\OneDrive' 'DisableFileSyncNGSC' 1 }
             Revert = { Remove-Reg 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\OneDrive' 'DisableFileSyncNGSC' }
             Test = { Test-RegValue 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\OneDrive' 'DisableFileSyncNGSC' 1 }
